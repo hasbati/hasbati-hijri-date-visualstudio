@@ -19,7 +19,7 @@ internal class ConvertDateCommand : Command
         Icon = new(ImageMoniker.KnownValues.ConvertPartition, IconSettings.IconAndText),
         Placements =
         [
-            CommandPlacement.VsctParent(new Guid("{d309f791-903f-11d0-9efc-00a0c911004f}"), id: 1037, priority: 0x0201),
+            CommandPlacement.VsctParent(new Guid("{d309f791-903f-11d0-9efc-00a0c911004f}"), id: 0x01C0, priority: 0x0201),
         ],
         VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorContentType, ".+"),
     };
