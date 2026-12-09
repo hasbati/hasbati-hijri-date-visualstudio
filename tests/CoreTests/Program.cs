@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using HasbatiHijri;
 
 int passed = 0;
@@ -76,7 +75,7 @@ Equal("convert to gregorian", "2026-12-08 (الثلاثاء، 8 ديسمبر 202
 Equal("find date", (5, 10), HijriCalendar.FindDateAt("due: 2026-12-08 ok", 8));
 Equal("no date", null, HijriCalendar.FindDateAt("nothing here", 3));
 
-var dotnet = new UmAlQuraCalendar();
+var dotnet = new System.Globalization.UmAlQuraCalendar();
 int compared = 0;
 int differ = 0;
 for (DateTime d = new DateTime(1900, 4, 30); d <= new DateTime(2077, 11, 16); d = d.AddDays(1))
