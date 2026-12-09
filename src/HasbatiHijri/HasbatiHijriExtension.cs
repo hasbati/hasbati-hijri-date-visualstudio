@@ -11,7 +11,7 @@ public class HasbatiHijriExtension : Extension
         Metadata = new(
             id: "HasbatiHijriDate.4d8c2f61-7a3e-4b19-9c5d-2e6f0a8b1c37",
             version: this.ExtensionAssemblyVersion,
-            publisherName: "Hasbati",
+            publisherName: "Hasbati - حاسبتي",
             displayName: "Hasbati Hijri Date",
             description: "Write today's Umm al-Qura Hijri date into code, comments and test data, or turn a Gregorian date in the editor into its Hijri equivalent.")
         {
