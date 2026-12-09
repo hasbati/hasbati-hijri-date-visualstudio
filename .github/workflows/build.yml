@@ -25,18 +25,19 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
 
       - name: Build extension
-        shell: bash
+        shell: pwsh
         run: |
-          set -o pipefail
-          msbuild src/HasbatiHijri/HasbatiHijri.csproj -restore -p:Configuration=Release -v:minimal -nologo 2>&1 | tee build.log
+          msbuild src/HasbatiHijri/HasbatiHijri.csproj -restore -p:Configuration=Release -v:minimal -nologo 2>&1 | Tee-Object -FilePath build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Report results
         if: always()
         shell: bash
         run: |
+          set +e +o pipefail
           for f in test.log build.log; do
             [ -f "$f" ] || continue
-            { grep -E "error|FAIL|Cross-check|checks passed" "$f" | head -60; echo "-----"; tail -25 "$f"; } > summary.txt
+            { grep -E "error|FAIL|Cross-check|checks passed" "$f" | head -60; echo "-----"; tail -25 "$f"; } > summary.txt || true
             msg=$(sed 's/%/%25/g' summary.txt | sed ':a;N;$!ba;s/\n/%0A/g')
             echo "::notice title=$f::${msg}"
           done
