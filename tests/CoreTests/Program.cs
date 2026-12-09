@@ -75,20 +75,38 @@ Equal("convert to gregorian", "2026-12-08 (الثلاثاء، 8 ديسمبر 202
 Equal("find date", (5, 10), HijriCalendar.FindDateAt("due: 2026-12-08 ok", 8));
 Equal("no date", null, HijriCalendar.FindDateAt("nothing here", 3));
 
+Equal("1 Ramadan 1445", new DateTime(2024, 3, 11), HijriCalendar.ToGregorian(1445, 9, 1));
+Equal("1 Shawwal 1446", new DateTime(2025, 3, 30), HijriCalendar.ToGregorian(1446, 10, 1));
+Equal("1 Ramadan 1447", new DateTime(2026, 2, 18), HijriCalendar.ToGregorian(1447, 9, 1));
+
 var dotnet = new System.Globalization.UmAlQuraCalendar();
-int compared = 0;
-int differ = 0;
-for (DateTime d = new DateTime(1900, 4, 30); d <= new DateTime(2077, 11, 16); d = d.AddDays(1))
+var periods = new (int From, int To)[] { (1900, 1949), (1950, 1999), (2000, 2029), (2030, 2077) };
+foreach ((int from, int to) in periods)
 {
-    HijriDate h = HijriCalendar.ToHijri(d)!.Value;
-    if (h.Year != dotnet.GetYear(d) || h.Month != dotnet.GetMonth(d) || h.Day != dotnet.GetDayOfMonth(d))
+    int compared = 0;
+    int differ = 0;
+    string examples = string.Empty;
+    DateTime start = from == 1900 ? new DateTime(1900, 4, 30) : new DateTime(from, 1, 1);
+    DateTime end = to == 2077 ? new DateTime(2077, 11, 16) : new DateTime(to, 12, 31);
+    for (DateTime d = start; d <= end; d = d.AddDays(1))
     {
-        differ++;
+        HijriDate h = HijriCalendar.ToHijri(d)!.Value;
+        int y = dotnet.GetYear(d);
+        int m = dotnet.GetMonth(d);
+        int dd = dotnet.GetDayOfMonth(d);
+        if (h.Year != y || h.Month != m || h.Day != dd)
+        {
+            differ++;
+            if (differ <= 3)
+            {
+                examples += $" {d:yyyy-MM-dd}: table {HijriCalendar.Iso(h)} vs .NET {y:D4}-{m:D2}-{dd:D2};";
+            }
+        }
+
+        compared++;
     }
 
-    compared++;
+    Console.WriteLine($"Cross-check {from}-{to}: {compared} days, {differ} differ from UmAlQuraCalendar.{examples}");
 }
-
-Console.WriteLine($"Cross-check with System.Globalization.UmAlQuraCalendar: {compared} days compared, {differ} differ.");
 Console.WriteLine($"{passed} checks passed, {failed} failed.");
 return failed == 0 ? 0 : 1;
