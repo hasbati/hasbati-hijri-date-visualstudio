@@ -17,7 +17,7 @@ internal class InsertHijriDateCommand : Command
         Icon = new(ImageMoniker.KnownValues.Calendar, IconSettings.IconAndText),
         Placements =
         [
-            CommandPlacement.VsctParent(new Guid("{d309f791-903f-11d0-9efc-00a0c911004f}"), id: 1037, priority: 0x0200),
+            CommandPlacement.VsctParent(new Guid("{d309f791-903f-11d0-9efc-00a0c911004f}"), id: 0x01C0, priority: 0x0200),
         ],
         VisibleWhen = ActivationConstraint.ClientContext(ClientContextKey.Shell.ActiveEditorContentType, ".+"),
     };
