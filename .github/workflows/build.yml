@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test date logic
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet run --project tests/CoreTests/CoreTests.csproj -c Release 2>&1 | tee test.log
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build extension
+        shell: bash
+        run: |
+          set -o pipefail
+          msbuild src/HasbatiHijri/HasbatiHijri.csproj -restore -p:Configuration=Release -v:minimal -nologo 2>&1 | tee build.log
+
+      - name: Report results
+        if: always()
+        shell: bash
+        run: |
+          for f in test.log build.log; do
+            [ -f "$f" ] || continue
+            { grep -E "error|FAIL|Cross-check|checks passed" "$f" | head -60; echo "-----"; tail -25 "$f"; } > summary.txt
+            msg=$(sed 's/%/%25/g' summary.txt | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::notice title=$f::${msg}"
+          done
+          vsix=$(find src -name "*.vsix" | head -1)
+          if [ -n "$vsix" ]; then
+            python -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); print('\n'.join(n for n in z.namelist()) ); print('-----'); print(z.read('extension.vsixmanifest').decode('utf-8-sig')[:2500])" "$vsix" > vsix.txt
+            msg=$(sed 's/%/%25/g' vsix.txt | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::notice title=VSIX contents::${msg}"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: src/**/*.vsix
